@@ -16,9 +16,9 @@ const ExpoSecureStoreAdapter = {
     },
 };
 
-// Replace these with your project details from Supabase > Project Settings > API
-const SUPABASE_URL = 'https://twfnzcbpqirqmjjlpyqe.supabase.co';
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR3Zm56Y2JwcWlycW1qamxweXFlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njg3MjE4MTgsImV4cCI6MjA4NDI5NzgxOH0.IFcLUEAP2IX-X2z-faHL-gtV8tFg1ewb6Jn1sYdxeu0';
+// Public Supabase config for the mes-notes project.
+const SUPABASE_URL = 'https://tkdaogcnhmqmdzuaxpni.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_6PSpWjuupF2fAv0FuGoIwA_-tAVK9wl';
 
 export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
     auth: {
