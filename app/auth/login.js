@@ -1,60 +1,104 @@
 import React, { useState } from 'react';
-import { View, Text, StyleSheet, Alert, SafeAreaView } from 'react-native';
+import {
+    Alert,
+    Keyboard,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableWithoutFeedback,
+    View,
+} from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { Link } from 'expo-router';
 import { supabase } from '../../src/services/supabase';
 import Button from '../../src/components/Button';
 import Input from '../../src/components/Input';
 import { Colors } from '../../src/constants/Colors';
+import { getAuthErrorMessage } from '../../src/utils/authErrors';
 
 export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
-    async function signIn() {
-        setLoading(true);
-        const { error } = await supabase.auth.signInWithPassword({
-            email,
-            password,
-        });
+    const isFormIncomplete = !email.trim() || !password;
 
-        if (error) Alert.alert('Erreur', error.message);
-        setLoading(false);
+    async function signIn() {
+        if (isFormIncomplete || loading) return;
+
+        Keyboard.dismiss();
+        setLoading(true);
+
+        try {
+            const { error } = await supabase.auth.signInWithPassword({
+                email: email.trim(),
+                password,
+            });
+
+            if (error) throw error;
+        } catch (error) {
+            Alert.alert('Connexion impossible', getAuthErrorMessage(error));
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
-        <SafeAreaView style={styles.container}>
-            <View style={styles.content}>
-                <Text style={styles.title}>Connexion</Text>
+        <SafeAreaView style={styles.container} edges={['top', 'bottom']}>
+            <KeyboardAvoidingView
+                style={styles.keyboardView}
+                behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+            >
+                <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
+                    <ScrollView
+                        contentContainerStyle={styles.content}
+                        keyboardShouldPersistTaps="handled"
+                    >
+                        <View style={styles.form}>
+                            <Text style={styles.title}>Connexion</Text>
 
-                <Input
-                    label="Email"
-                    value={email}
-                    onChangeText={setEmail}
-                    placeholder="votre@email.com"
-                    autoCapitalize="none"
-                    autoComplete="email"
-                    keyboardType="email-address"
-                    textContentType="emailAddress"
-                />
+                            <Input
+                                label="Email"
+                                value={email}
+                                onChangeText={setEmail}
+                                placeholder="votre@email.com"
+                                autoCapitalize="none"
+                                autoComplete="email"
+                                autoCorrect={false}
+                                keyboardType="email-address"
+                                textContentType="emailAddress"
+                                returnKeyType="next"
+                            />
 
-                <Input
-                    label="Mot de passe"
-                    value={password}
-                    onChangeText={setPassword}
-                    placeholder="******"
-                    secureTextEntry
-                    autoComplete="password"
-                    textContentType="password"
-                />
+                            <Input
+                                label="Mot de passe"
+                                value={password}
+                                onChangeText={setPassword}
+                                placeholder="******"
+                                secureTextEntry
+                                autoComplete="password"
+                                textContentType="password"
+                                returnKeyType="done"
+                                onSubmitEditing={signIn}
+                            />
 
-                <View style={styles.spacer} />
+                            <View style={styles.spacer} />
 
-                <Button title="Se connecter" onPress={signIn} loading={loading} />
+                            <Button
+                                title="Se connecter"
+                                onPress={signIn}
+                                loading={loading}
+                                disabled={isFormIncomplete}
+                            />
 
-                <Link href="/auth/register" asChild>
-                    <Button title="Créer un compte" type="secondary" />
-                </Link>
-            </View>
+                            <Link href="/auth/register" asChild>
+                                <Button title="Créer un compte" type="secondary" />
+                            </Link>
+                        </View>
+                    </ScrollView>
+                </TouchableWithoutFeedback>
+            </KeyboardAvoidingView>
         </SafeAreaView>
     );
 }
@@ -64,10 +108,16 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: Colors.background,
     },
-    content: {
-        padding: 20,
-        justifyContent: 'center',
+    keyboardView: {
         flex: 1,
+    },
+    content: {
+        flexGrow: 1,
+        justifyContent: 'center',
+        padding: 20,
+    },
+    form: {
+        width: '100%',
     },
     title: {
         fontSize: 28,
