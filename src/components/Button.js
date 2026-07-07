@@ -2,13 +2,16 @@ import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, ActivityIndicator } from 'react-native';
 import { Colors } from '../constants/Colors';
 
-export default function Button({ title, onPress, loading, type = 'primary' }) {
+export default function Button({ title, onPress, loading, disabled, type = 'primary' }) {
     const isPrimary = type === 'primary';
+    const isDisabled = Boolean(loading || disabled);
     return (
         <TouchableOpacity
-            style={[styles.button, isPrimary ? styles.primary : styles.secondary, loading && styles.disabled]}
+            style={[styles.button, isPrimary ? styles.primary : styles.secondary, isDisabled && styles.disabled]}
             onPress={onPress}
-            disabled={loading}
+            disabled={isDisabled}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: isDisabled, busy: loading }}
         >
             {loading ? (
                 <ActivityIndicator color={isPrimary ? Colors.white : Colors.primary} />

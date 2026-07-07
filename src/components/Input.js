@@ -2,7 +2,7 @@ import React from 'react';
 import { TextInput, StyleSheet, View, Text } from 'react-native';
 import { Colors } from '../constants/Colors';
 
-export default function Input({ label, value, onChangeText, placeholder, secureTextEntry, autoCapitalize }) {
+export default function Input({ label, value, onChangeText, placeholder, secureTextEntry, autoCapitalize, ...props }) {
     return (
         <View style={styles.container}>
             {label && <Text style={styles.label}>{label}</Text>}
@@ -14,6 +14,7 @@ export default function Input({ label, value, onChangeText, placeholder, secureT
                 secureTextEntry={secureTextEntry}
                 autoCapitalize={autoCapitalize}
                 placeholderTextColor={Colors.textSecondary}
+                {...props}
             />
         </View>
     );

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Alert, SafeAreaView } from 'react-native';
-import { Link, useRouter } from 'expo-router';
+import { Link } from 'expo-router';
 import { supabase } from '../../src/services/supabase';
 import Button from '../../src/components/Button';
 import Input from '../../src/components/Input';
@@ -10,8 +10,6 @@ export default function Login() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
-    const router = useRouter();
-
     async function signIn() {
         setLoading(true);
         const { error } = await supabase.auth.signInWithPassword({
@@ -34,6 +32,9 @@ export default function Login() {
                     onChangeText={setEmail}
                     placeholder="votre@email.com"
                     autoCapitalize="none"
+                    autoComplete="email"
+                    keyboardType="email-address"
+                    textContentType="emailAddress"
                 />
 
                 <Input
@@ -42,6 +43,8 @@ export default function Login() {
                     onChangeText={setPassword}
                     placeholder="******"
                     secureTextEntry
+                    autoComplete="password"
+                    textContentType="password"
                 />
 
                 <View style={styles.spacer} />

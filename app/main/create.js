@@ -14,12 +14,16 @@ export default function CreateNote() {
 
     async function saveNote() {
         if (!content.trim()) return;
+        if (!session?.user?.id) {
+            Alert.alert('Session expirée', 'Reconnectez-vous pour enregistrer une note.');
+            return;
+        }
 
         setLoading(true);
         const { error } = await supabase
             .from('notes')
             .insert([
-                { content, user_id: session.user.id },
+                { content: content.trim(), user_id: session.user.id },
             ]);
 
         if (error) {

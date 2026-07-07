@@ -1,6 +1,6 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
-import { Link, useFocusEffect, useRouter } from 'expo-router';
+import { Link, useFocusEffect } from 'expo-router';
 import { supabase } from '../../src/services/supabase';
 import { Colors } from '../../src/constants/Colors';
 import { useAuth } from '../../src/contexts/AuthContext';
@@ -8,15 +8,21 @@ import { useAuth } from '../../src/contexts/AuthContext';
 export default function Home() {
     const [notes, setNotes] = useState([]);
     const [loading, setLoading] = useState(true);
-    const router = useRouter();
     const { session } = useAuth();
 
     const fetchNotes = useCallback(async () => {
+        if (!session?.user?.id) {
+            setNotes([]);
+            setLoading(false);
+            return;
+        }
+
         try {
             setLoading(true);
             const { data, error } = await supabase
                 .from('notes')
                 .select('*')
+                .eq('user_id', session.user.id)
                 .order('created_at', { ascending: false });
 
             if (error) {
@@ -29,7 +35,7 @@ export default function Home() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [session?.user?.id]);
 
     useFocusEffect(
         useCallback(() => {

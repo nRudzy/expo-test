@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View, Text, StyleSheet, Alert, SafeAreaView } from 'react-native';
-import { Link, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { supabase } from '../../src/services/supabase';
 import Button from '../../src/components/Button';
 import Input from '../../src/components/Input';
@@ -39,6 +39,9 @@ export default function Register() {
                     onChangeText={setEmail}
                     placeholder="votre@email.com"
                     autoCapitalize="none"
+                    autoComplete="email"
+                    keyboardType="email-address"
+                    textContentType="emailAddress"
                 />
 
                 <Input
@@ -47,6 +50,8 @@ export default function Register() {
                     onChangeText={setPassword}
                     placeholder="******"
                     secureTextEntry
+                    autoComplete="new-password"
+                    textContentType="newPassword"
                 />
 
                 <View style={styles.spacer} />

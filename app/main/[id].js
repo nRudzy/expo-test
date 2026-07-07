@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { supabase } from '../../src/services/supabase';
 import { Colors } from '../../src/constants/Colors';
 import Button from '../../src/components/Button';
+import { useAuth } from '../../src/contexts/AuthContext';
 
 export default function EditNote() {
     const { id } = useLocalSearchParams();
@@ -11,16 +12,20 @@ export default function EditNote() {
     const [loading, setLoading] = useState(false);
     const [fetching, setFetching] = useState(true);
     const router = useRouter();
+    const { session } = useAuth();
 
     useEffect(() => {
-        fetchNote();
-    }, [id]);
+        if (session?.user?.id) {
+            fetchNote();
+        }
+    }, [id, session?.user?.id]);
 
     async function fetchNote() {
         const { data, error } = await supabase
             .from('notes')
             .select('*')
             .eq('id', id)
+            .eq('user_id', session.user.id)
             .single();
 
         if (error) {
@@ -33,11 +38,18 @@ export default function EditNote() {
     }
 
     async function updateNote() {
+        if (!content.trim()) return;
+        if (!session?.user?.id) {
+            Alert.alert('Session expirée', 'Reconnectez-vous pour modifier cette note.');
+            return;
+        }
+
         setLoading(true);
         const { error } = await supabase
             .from('notes')
-            .update({ content })
-            .eq('id', id);
+            .update({ content: content.trim() })
+            .eq('id', id)
+            .eq('user_id', session.user.id);
 
         if (error) {
             Alert.alert('Erreur', error.message);
@@ -57,10 +69,20 @@ export default function EditNote() {
                     text: "Supprimer",
                     style: "destructive",
                     onPress: async () => {
+                        if (!session?.user?.id) {
+                            Alert.alert('Session expirée', 'Reconnectez-vous pour supprimer cette note.');
+                            return;
+                        }
+
                         setLoading(true);
-                        const { error } = await supabase.from('notes').delete().eq('id', id);
+                        const { error } = await supabase
+                            .from('notes')
+                            .delete()
+                            .eq('id', id)
+                            .eq('user_id', session.user.id);
                         if (error) Alert.alert('Erreur', error.message);
                         else router.back();
+                        setLoading(false);
                     }
                 }
             ]
